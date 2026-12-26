@@ -1,4 +1,4 @@
-const CACHE_NAME = `ifm-cache-1785602428644`;
+const CACHE_NAME = `ifm-cache-1798290963132`;
 const BASE_PATH = self.location.pathname.replace(/\/[^\/]*$/, '/');
 
 const PRECACHE_ASSETS = [
