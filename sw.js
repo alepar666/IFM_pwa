@@ -1,5 +1,34 @@
 const CACHE_NAME = `ifm-cache-1798656198094`;
 const BASE_PATH = self.location.pathname.replace(/\/[^\/]*$/, '/');
+const SERVER_ERROR_STATUSES = [403, 404, 500];
+
+function getErrorMessage(status) {
+    if (status === 403) return 'Mothership denied access. Please retry later.';
+    if (status === 404) return 'Mothership could not be located. Please retry later.';
+    if (status === 500) return 'Mothership experiencing technical difficulties. Help is on the way. Please retry later.';
+    return 'Mothership unreachable. Please retry later.';
+}
+
+function buildErrorResponse(status) {
+    const message = getErrorMessage(status);
+    const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Intergalactic FM</title>
+  <style>
+    body{background:black;color:red;font-family:monospace;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center;padding:1rem;box-sizing:border-box;}
+    p{font-size:1.1rem;line-height:1.6;max-width:480px;}
+  </style>
+</head>
+<body><p>${message}</p></body>
+</html>`;
+    return new Response(html, {
+        status: 200,
+        headers: { 'Content-Type': 'text/html' }
+    });
+}
 
 const PRECACHE_ASSETS = [
     `${BASE_PATH}`,
@@ -66,6 +95,10 @@ self.addEventListener('fetch', event => {
                     if (response && response.ok) {
                         const clone = response.clone();
                         caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+                        return response;
+                    }
+                    if (response && SERVER_ERROR_STATUSES.includes(response.status)) {
+                        return buildErrorResponse(response.status);
                     }
                     return response;
                 })
