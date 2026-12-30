@@ -1,4 +1,4 @@
-const CACHE_NAME = `ifm-cache-1798667013379`;
+const CACHE_NAME = `ifm-cache-1798667747826`;
 const BASE_PATH = self.location.pathname.replace(/\/[^\/]*$/, '/');
 const SERVER_ERROR_STATUSES = [403, 404, 500];
 
