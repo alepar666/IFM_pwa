@@ -8,6 +8,7 @@ const PRECACHE_ASSETS = [
     `${BASE_PATH}js/constants.js`,
     `${BASE_PATH}js/index.js`,
     `${BASE_PATH}js/audio.js`,
+    `${BASE_PATH}js/stations.js`,
     `${BASE_PATH}img/favicon.ico`,
     `${BASE_PATH}img/logo.png`,
     `${BASE_PATH}img/cbs.png`,

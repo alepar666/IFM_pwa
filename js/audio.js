@@ -1,5 +1,6 @@
 import * as constants from './constants.js';
 import {
+    audioContext,
     displayMessage,
     feedHTML,
     showHomeUI,
@@ -78,6 +79,7 @@ window.addEventListener('DOMContentLoaded', function () {
             pollingInterval = reallySlowPollingInterval;
             isPageVisible = false;
         } else {
+            pollingInterval = fastPollingInterval;
             clearTimeout(nowPlayingRequestTimer);
             if (!isPageVisible && currentNowPlayingUrl) {
                 isPageVisible = true;
@@ -117,6 +119,10 @@ function setActiveButtonState(channelNumber){
 // Play a specific channel by index
 export async function playChannel(channelNumber) {
 
+    nowPlayingFetching = false;
+    if (audioContext && audioContext.state === 'suspended') {
+        audioContext.resume().catch(() => {});
+    }
     setDisabledButtonsState(true);
     setActiveButtonState(channelNumber);
     previousTrackHash = constants.EMPTY_VAL;
@@ -146,7 +152,7 @@ export async function playChannel(channelNumber) {
         displayMessage(constants.LOADING_MSG + station.title + "...");
 
         // Set now-playing URL for adaptive polling
-        currentNowPlayingUrl = constants.NOW_PLAYING_REQUEST_PREFIX + station.title;
+        currentNowPlayingUrl = constants.NOW_PLAYING_REQUEST_PREFIX + encodeURIComponent(station.title);
 
         pollingInterval = fastPollingInterval;
 
@@ -394,15 +400,13 @@ function showCover(url){
     feedHTML(constants.NOW_PLAYING_COVER_DIV_ID, getCoverHTMLfromUrl(url || constants.DEFAULT_IMAGE_NOT_FOUND));
 }
 
-// Helper to generate cover image HTML
+// Helper to generate cover image element safely
 function getCoverHTMLfromUrl(image_url) {
-    return `
-        <img 
-            src="${image_url}" 
-            class="cover-img"
-            onerror="this.src='${constants.DEFAULT_IMAGE_NOT_FOUND}'; this.onerror=null;"
-        >
-    `;
+    const img = document.createElement('img');
+    img.setAttribute('src', image_url || constants.DEFAULT_IMAGE_NOT_FOUND);
+    img.setAttribute('class', 'cover-img');
+    img.setAttribute('onerror', `this.src='${constants.DEFAULT_IMAGE_NOT_FOUND}'; this.onerror=null;`);
+    return img.outerHTML;
 }
 
 // Reset player, UI, and timers

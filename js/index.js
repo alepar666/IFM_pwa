@@ -104,8 +104,8 @@ window.addEventListener('DOMContentLoaded', () => {
     /* desktop ESC close menu */
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-            menu.classList.toggle('hidden');
-            menuBtn.classList.toggle('open');
+            menu.classList.add('hidden');
+            menuBtn.classList.remove('open');
         }
     });
 });
@@ -205,11 +205,13 @@ function showBuildInfo() {
 }
 
 let tapCount = 0;
+let tapResetTimer = null;
 document.getElementById('headerImage').addEventListener('click', () => {
     tapCount++;
     if (tapCount >= 5) {
         showBuildInfo();
         tapCount = 0;
     }
-    setTimeout(() => tapCount = 0, 2000);
+    clearTimeout(tapResetTimer);
+    tapResetTimer = setTimeout(() => tapCount = 0, 2000);
 });
